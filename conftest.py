@@ -94,5 +94,10 @@ def file_strip(driver, wait, callsign, origin="OPIS", destination="OPKC",
         driver.find_element(By.ID, "level").send_keys(level)
     Select(driver.find_element(By.ID, "status")).select_by_value(status)
     driver.find_element(By.ID, "remarks").send_keys(remarks)
-    driver.find_element(By.CSS_SELECTOR, "form button[type=submit]").click()
-    wait.until(EC.url_contains("home.php"))
+    submit = driver.find_element(By.CSS_SELECTOR, "form button[type=submit]")
+    submit.click()
+    # The board is already on home.php, so wait for the page to actually
+    # reload (the old button goes stale) and for the new strip to appear.
+    wait.until(EC.staleness_of(submit))
+    wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "table.board tbody tr")))
+    wait.until(lambda d: callsign.upper() in d.find_element(By.CSS_SELECTOR, "table.board tbody").text)
